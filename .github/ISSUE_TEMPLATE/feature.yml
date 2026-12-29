@@ -1,0 +1,16 @@
+name: Feature proposal
+description: Propose a capability or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome and who needs it
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How to verify it
+    validations:
+      required: true
