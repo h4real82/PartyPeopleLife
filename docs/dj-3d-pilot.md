@@ -14,6 +14,10 @@ Im Projektverzeichnis in PowerShell 7 ausführen.
 
 Die Ausgabe enthält die Blender-Szene, drei Kontaktbilder und mit `--video` eine stumme MP4-Vorschau. In Blender beginnt der Crossfader bei etwa 0,45 Sekunden, der EQ bei 2,45 Sekunden und die Cue-Taste bei 4,3 Sekunden. Zum Abspielen der Szene zum ersten Frame springen und die Timeline starten.
 
+Für einen texturierten Charakter `--avatar <Pfad zum rigged Mixamo-GLB>` ergänzen. Der lokale Test verwendet das eigens generierte Meshy-Modell aus Rigging-Auftrag `01a2c37b-e37d-77b1-899f-d2b2a66e9459`. Das GLB liegt im lokalen Projektordner `.codex/dj-pilot-v2/performer-rig.glb`. Die Szene bindet das Arm- und Fingerrig an die Bewegungsziele und packt die Texturen in die Blender-Datei.
+
+Die gesamte Controller-Topologie und ihre Beschriftung sind zum DJ ausgerichtet. Der Crossfader liegt auf der DJ-Seite vor dem EQ. Der Build prüft diese Orientierung und transformiert alle Handziele zusammen mit dem Controller. Das fotorealistische Zielbild und der aktuelle animierte Blender-Stand sind im Miro-Frame getrennt beschriftet.
+
 ## Nachweis
 
 - Der Crossfader übersetzt absolute MIDI-Werte in eine lineare Bewegung. Die linke Hand folgt der Faderkappe.

@@ -7,7 +7,7 @@ from bisect import bisect_right
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 FPS = 30
@@ -83,7 +83,7 @@ def arm(side, sleeve, skin):
         parent_local(finger, palm, (x, -0.12, -0.04))
         finger.rotation_euler.x = 0.29
     thumb = box(f"{side} thumb", (0, 0, 0), (0.046, 0.105, 0.048), skin, 0.02)
-    sign = -1 if side == "Left" else 1
+    sign = 1 if side == "Left" else -1
     parent_local(thumb, palm, (-sign * 0.102, -0.025, -0.032))
     thumb.rotation_euler.z = sign * 0.48
     upper = cylinder(f"{side} upper sleeve", (0, 0, 0), 0.125, 1, sleeve)
@@ -93,7 +93,7 @@ def arm(side, sleeve, skin):
 
 def animate_arm(parts, side, hand, pose, frame):
     palm, upper, lower = parts
-    sign = -1 if side == "Left" else 1
+    sign = 1 if side == "Left" else -1
     shoulder = Vector((sign * 0.55, 1.34, 1.43))
     wrist = hand + Vector((0, 0.09, 0.015))
     toward_wrist = wrist - shoulder
@@ -120,7 +120,85 @@ def animate_arm(parts, side, hand, pose, frame):
             obj.keyframe_insert(path, frame=frame)
 
 
-def build(output, events_path, video):
+def add_performer(path, left, right, placeholders):
+    """Retarget the pilot wrist paths to an optional rigged Mixamo GLB."""
+    scene = bpy.context.scene
+    before = set(scene.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    imported = set(scene.objects) - before
+    rig, = (obj for obj in imported if obj.type == "ARMATURE")
+    for obj in imported:
+        obj.animation_data_clear()
+
+    def bone(name):
+        matching = [b for b in rig.pose.bones if b.name.replace(":", "").endswith(name)]
+        if len(matching) != 1:
+            raise ValueError(f"Expected a single Mixamo bone for {name}")
+        return matching[0]
+
+    def head(name):
+        return rig.matrix_world @ bone(name).head
+
+    left_shoulder, right_shoulder = head("LeftArm"), head("RightArm")
+    center = (left_shoulder + right_shoulder) / 2
+    shoulder_axis = left_shoulder - right_shoulder
+    angle = -math.atan2(shoulder_axis.y, shoulder_axis.x)
+    reach = (
+        (head("LeftForeArm") - left_shoulder).length +
+        (head("LeftHand") - head("LeftForeArm")).length
+    )
+    scale = 2.48 / reach
+    transform = (Matrix.Translation((0, 1.91, 1.48)) @ Matrix.Rotation(angle, 4, "Z")
+                 @ Matrix.Scale(scale, 4) @ Matrix.Translation(-center))
+    for obj in imported:
+        if obj.parent not in imported:
+            obj.matrix_world = transform @ obj.matrix_world
+    bpy.context.view_layer.update()
+
+    def target(name, parent, offset):
+        obj = bpy.data.objects.new(name, None)
+        scene.collection.objects.link(obj)
+        parent_local(obj, parent, offset)
+        obj.empty_display_size = 0.035
+        return obj
+
+    def palm_basis(direction):
+        forward = direction.normalized()
+        across = forward.cross(Vector((0, 0, -1))).normalized()
+        return Matrix((across, forward, across.cross(forward))).transposed()
+
+    for side, (palm, upper, _) in (("Left", left), ("Right", right)):
+        wrist = target(f"{side} rig wrist", palm, (0, 0.39, 0.125))
+        pole = target(f"{side} rig elbow pole", upper, (0, 0, 0.52))
+        forearm = bone(f"{side}ForeArm")
+        ik = forearm.constraints.new("IK")
+        ik.target = wrist
+        ik.pole_target = pole
+        ik.chain_count = 2
+        ik.use_stretch = False
+        hand = bone(f"{side}Hand")
+        rest_rotation = (rig.matrix_world @ hand.bone.matrix_local).to_quaternion().to_matrix()
+        reference = palm_basis(rest_rotation @ Vector((0, 1, 0)))
+        downturned = palm_basis(Vector((0, -1, -0.39)))
+        rotation = target(f"{side} rig palm rotation", palm, (0, 0, 0))
+        rotation.rotation_euler = (downturned @ reference.transposed() @ rest_rotation).to_euler()
+        aim = hand.constraints.new("COPY_ROTATION")
+        aim.target = rotation
+        for finger in ("Index", "Middle", "Ring", "Pinky"):
+            for joint, degrees in enumerate((16, 24, 14), start=1):
+                phalanx = bone(f"{side}Hand{finger}{joint}")
+                rest_world = rig.matrix_world @ phalanx.bone.matrix_local
+                down_local = rest_world.to_3x3().inverted() @ Vector((0, 0, -1))
+                bend_axis = Vector((0, 1, 0)).cross(down_local).normalized()
+                phalanx.rotation_mode = "AXIS_ANGLE"
+                phalanx.rotation_axis_angle = (math.radians(degrees), *bend_axis)
+    for obj in placeholders:
+        obj.hide_render = True
+        obj.hide_set(True)
+    bpy.ops.file.pack_all()
+
+
+def build(output, events_path, video, avatar):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = FPS
@@ -138,7 +216,8 @@ def build(output, events_path, video):
     amber = material("Signal amber", (0.95, 0.38, 0.10))
     sleeve = material("Violet workwear", (0.16, 0.12, 0.29))
     skin = material("Warm skin", (0.62, 0.29, 0.16))
-    box("Booth", (0, 0, -0.2), (5.8, 3.9, 0.31), dark, 0.13)
+    box("Booth", (0, -0.37, -0.2), (5.8, 3.6, 0.31), dark, 0.13)
+    before_controller = set(scene.objects)
     box("Controller case", (0, 0, 0.13), (4.38, 2.45, 0.33), body, 0.12)
     box("Mixer panel", (0, 0, 0.304), (1.66, 2.16, 0.048), panel, 0.055)
     for x in (-1.42, 1.42):
@@ -159,9 +238,21 @@ def build(output, events_path, video):
     label("EQ", (0.40, 0.11, 0.333), 0.13, ivory)
     label("CUE", (-1.47, -1.015, 0.299), 0.10, ivory)
     label("PPL   /   CLUB BOOTH", (-0.73, 0.83, 0.334), 0.115, ivory)
+    bpy.ops.object.empty_add(type="PLAIN_AXES")
+    controller = bpy.context.object
+    controller.name = "Controller facing performer"
+    for obj in set(scene.objects) - before_controller - {controller}:
+        if obj.parent is None:
+            obj.parent = controller
+    controller.rotation_euler.z = math.pi
+    bpy.context.view_layer.update()
+    controller_to_world = controller.matrix_world.copy()
+    assert (controller_to_world @ fader.location).y > (controller_to_world @ knob.location).y
 
     left = arm("Left", sleeve, skin)
     right = arm("Right", sleeve, skin)
+    proxies = [obj for parts in (left, right) for obj in parts]
+    proxies.extend(child for parts in (left, right) for child in parts[0].children)
     torso = box("Performer torso", (0, 1.54, 1.45), (1.36, 0.52, 0.99), sleeve, 0.19)
     neck = cylinder("Performer neck", (0, 1.44, 2.02), 0.14, 0.24, skin)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.32, location=(0, 1.42, 2.29))
@@ -215,17 +306,17 @@ def build(output, events_path, video):
         knob.keyframe_insert("rotation_euler", frame=frame)
         cue.keyframe_insert("location", frame=frame)
         fader_weight, eq_weight, cue_weight = (weight(k, frame) for k in state)
-        left_rest = Vector((-0.83, 0.48, 0.63))
-        right_rest = Vector((0.84, 0.48, 0.63))
-        fader_target = fader.location + Vector((0, 0.12, 0.143))
-        cue_target = cue.location + Vector((0, 0.17, 0.13))
-        eq_target = knob.location + Vector((0.04, 0.13, 0.175))
+        left_rest = Vector((0.83, 0.48, 0.63))
+        right_rest = Vector((-0.84, 0.48, 0.63))
+        fader_target = controller_to_world @ fader.location + Vector((0, 0.12, 0.143))
+        cue_target = controller_to_world @ cue.location + Vector((0, 0.17, 0.13))
+        eq_target = controller_to_world @ knob.location + Vector((-0.04, 0.13, 0.175))
         left_target = left_rest.lerp(fader_target, fader_weight).lerp(cue_target, cue_weight)
         animate_arm(left, "Left", left_target, -0.10 * cue_weight, frame)
         animate_arm(right, "Right", right_rest.lerp(eq_target, eq_weight),
                     knob.rotation_euler.z * 0.33 * eq_weight, frame)
 
-    bpy.ops.object.camera_add(location=(3.55, -6.9, 7.15))
+    bpy.ops.object.camera_add(location=(7.1, 2.65, 6.5))
     camera = bpy.context.object
     camera.rotation_euler = (Vector((0, 0.10, 0.83)) - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera.data.type = "ORTHO"
@@ -258,6 +349,8 @@ def build(output, events_path, video):
     assert math.isclose(cue.location.z, 0.305, abs_tol=1e-5)
     scene.frame_set(scene.frame_end)
     assert math.isclose(cue.location.z, 0.354, abs_tol=1e-5)
+    if avatar:
+        add_performer(avatar, left, right, [*proxies, torso, neck, head])
     scene.frame_set(snapshots["crossfader"])
     for screen in bpy.data.screens:
         for area in screen.areas:
@@ -282,4 +375,5 @@ def build(output, events_path, video):
 
 if __name__ == "__main__":
     output_dir, events_file, *flags = sys.argv[sys.argv.index("--") + 1:]
-    build(Path(output_dir).resolve(), Path(events_file).resolve(), "--video" in flags)
+    avatar = Path(flags[flags.index("--avatar") + 1]).resolve() if "--avatar" in flags else None
+    build(Path(output_dir).resolve(), Path(events_file).resolve(), "--video" in flags, avatar)
