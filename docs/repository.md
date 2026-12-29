@@ -17,3 +17,5 @@ GitHub Actions checks repository hygiene and assigns the triage label. Keep acti
 Update README for changes to user-facing behavior or setup. Keep policies and technical instructions in versioned files. The wiki serves as a navigation entry point to those files.
 
 Die [Arbeitsabläufe für Codex und Antigravity](resource-workflows.md) beschreiben den Lizenzwechsel und die Übergabe eines Worktrees.
+
+Die Standortvorgabe für Aktivierungsmails ist unter [Datenstandort für Kontoaktivierung](kontoaktivierung-datenstandort.md) dokumentiert.
