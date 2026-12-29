@@ -15,3 +15,5 @@ Publish releases only when the release scope and version are established. Includ
 GitHub Actions checks repository hygiene and assigns the triage label. Keep action revisions pinned and grant each job the minimum repository permissions it needs. Extend the checks with the actual build, tests, and dependency review when the application stack lands.
 
 Update README for changes to user-facing behavior or setup. Keep policies and technical instructions in versioned files. The wiki serves as a navigation entry point to those files.
+
+Die [Arbeitsabläufe für Codex und Antigravity](resource-workflows.md) beschreiben den Lizenzwechsel und die Übergabe eines Worktrees.
