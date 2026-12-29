@@ -1,0 +1,26 @@
+name: Repository checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check documentation and tracked paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in README.md AGENTS.md CONTRIBUTING.md SECURITY.md LICENSE docs/repository.md; do
+            test -s "$file"
+          done
+          if git ls-files --error-unmatch -- '.codex/**' >/dev/null 2>&1; then
+            echo "::error::Machine-specific .codex files must stay untracked"
+            exit 1
+          fi
