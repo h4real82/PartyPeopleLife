@@ -2,7 +2,7 @@
 
 ## Work tracking
 
-Use GitHub Issues as the source for work and pull requests as the record of changes. New issues get `status: needs triage`. During triage, clarify acceptance criteria, add the relevant labels, and remove the triage label once the next action is clear. Use `status: blocked` only with the blocker recorded. Milestones represent agreed outcomes. Add items to the linked Project once it exists and keep its status aligned with the issue.
+Use GitHub Issues as the source for work and pull requests as the record of changes. New issues get `status: needs triage`. During triage, clarify acceptance criteria, add the relevant labels, and remove the triage label once the next action is clear. Use `status: blocked` only with the blocker recorded. Milestones represent agreed outcomes. The [Party People Life board](https://github.com/users/h4real82/projects/3) automatically adds new and updated open issues and pull requests from this repository. Keep the board status aligned with the work.
 
 ## Patches and releases
 
