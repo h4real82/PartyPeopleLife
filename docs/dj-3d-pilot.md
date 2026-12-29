@@ -16,7 +16,13 @@ Die Ausgabe enthält die Blender-Szene, drei Kontaktbilder und mit `--video` ein
 
 Für einen texturierten Charakter `--avatar <Pfad zum rigged Mixamo-GLB>` ergänzen. Der lokale Test verwendet das eigens generierte Meshy-Modell aus Rigging-Auftrag `01a2c37b-e37d-77b1-899f-d2b2a66e9459`. Das GLB liegt im lokalen Projektordner `.codex/dj-pilot-v2/performer-rig.glb`. Die Szene bindet das Arm- und Fingerrig an die Bewegungsziele und packt die Texturen in die Blender-Datei.
 
-Die gesamte Controller-Topologie und ihre Beschriftung sind zum DJ ausgerichtet. Der Crossfader liegt auf der DJ-Seite vor dem EQ. Der Build prüft diese Orientierung und transformiert alle Handziele zusammen mit dem Controller. Das fotorealistische Zielbild und der aktuelle animierte Blender-Stand sind im Miro-Frame getrennt beschriftet.
+Die gesamte Controller-Topologie und ihre Beschriftung sind zum DJ ausgerichtet. Der Crossfader liegt auf der DJ-Seite vor dem EQ. Der Build prüft diese Orientierung und transformiert alle Handziele zusammen mit dem Controller.
+
+## Visuelle Abnahme
+
+Das große Club-DJ-Bild im Miro-Frame dient als verbindliche Referenz für Charakter, Material, Kamera und das vollständige Layout. Es zeigt zwei Jogwheels, Pads, Cue-Tasten, Kanal-Fader, EQ-Bänke und den Crossfader an der DJ-seitigen Kante. Die drei animierten Elemente bilden den ersten Funktionsumfang und bleiben Teil des vollständigen Modells.
+
+Vor der visuellen Freigabe den gesamten Bewegungsablauf aus Bedienperspektive und einer seitlichen Kamera prüfen. Arme müssen über Schulter, Ellbogen und Handgelenk durchgehend plausibel verbunden bleiben. Der Griff soll jeden Regler sichtbar mit passenden Fingern treffen, während Hände und Arme Abstand zu Körper und Pult halten. Ein animierter Stellvertreter dient der Funktionsprüfung. Die Bildreferenz legt den Anspruch für den visuellen Ausbau fest.
 
 ## Nachweis
 
