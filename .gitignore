@@ -2,6 +2,7 @@
 /.codex/
 
 # Local environment and credentials
+/.venv-dj-probe/
 .env
 .env.*
 !.env.example

@@ -4,6 +4,8 @@ Party People Life is a platform for live electronic music events. This repositor
 
 ## Project activity
 
+The [DJ hardware probe](docs/dj-hardware-probe.md) documents how to test the DDJ-ERGO alongside Traktor on macOS.
+
 - [Issues](https://github.com/h4real82/PartyPeopleLife/issues) track bugs, proposed features, and maintenance.
 - [Pull requests](https://github.com/h4real82/PartyPeopleLife/pulls) show proposed changes and verification.
 - [Actions](https://github.com/h4real82/PartyPeopleLife/actions) report repository checks.
