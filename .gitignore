@@ -1,5 +1,5 @@
 # Machine-specific Codex configuration, credentials, and asset smoke runs
-/.codex/
+.codex/
 
 # Local environment and credentials
 .env
@@ -9,6 +9,15 @@
 *.token
 *.pem
 *.pfx
+*.key
+*.ppk
+
+# Local OpenSSH files
+.ssh/
+id_dsa*
+id_ecdsa*
+id_ed25519*
+id_rsa*
 
 # Editor and OS state
 /.idea/
